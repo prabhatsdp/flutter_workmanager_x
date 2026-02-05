@@ -7,6 +7,8 @@ import androidx.work.Constraints
 import androidx.work.Data
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequest
 import androidx.work.OutOfQuotaPolicy
@@ -53,7 +55,19 @@ private fun dev.fluttercommunity.workmanager.pigeon.OutOfQuotaPolicy.toAndroidOu
 private fun dev.fluttercommunity.workmanager.pigeon.Constraints.toAndroidConstraints(): Constraints {
     val builder = Constraints.Builder()
 
-    networkType?.let { builder.setRequiredNetworkType(it.toAndroidNetworkType()) }
+    if(networkType == dev.fluttercommunity.workmanager.pigeon.NetworkType.CONNECTED) {
+        val networkRequest = NetworkRequest.Builder()
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            .build()
+        builder.setRequiredNetworkRequest(
+            networkRequest,
+            NetworkType.CONNECTED
+        )
+    } else {
+        networkType?.let { builder.setRequiredNetworkType(it.toAndroidNetworkType()) }
+    }
+
     requiresBatteryNotLow?.let { builder.setRequiresBatteryNotLow(it) }
     requiresCharging?.let { builder.setRequiresCharging(it) }
     requiresDeviceIdle?.let {
